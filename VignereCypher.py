@@ -1,10 +1,12 @@
+import string as s
+
 def get_user_input():
     # get the message to be encrypted/decrypted
     message = input("Enter message: ")
     # get the key to use for encryption/decryption
     key = input("Enter key: ")
     # get the mode of operation (encrypt/decrypt)
-    mode = input("Enter mode (encrypt/decrypt): ")
+    mode = input("Enter mode:\n 1. encrypt\n 2. decrypt\n> ")
     return message, key, mode
 
 def main():
@@ -12,35 +14,32 @@ def main():
     message, key, mode = get_user_input()
 
     # check if the mode is valid
-    if mode not in ['encrypt', 'decrypt']:
-        raise ValueError("mode must be either 'encrypt' or 'decrypt'")
+    if mode not in ['1', '2']:
+        raise ValueError("You must enter a valid mode (1 or 2)")
 
     # the alphabet to use for encryption/decryption
-    alphabet = 'abcdefghijklmnopqrstuvwxyz'
+    alphabet = s.ascii_uppercase + s.ascii_lowercase + s.digits + s.punctuation
 
     # the cypher to build
     cypher = ''
-
+    index = 0
     # offset to use for encryption/decryption
     offset = 0
 
     # iterate over each character in the message
-    for char in message.lower():
+    for char in message:
         # check if the character is a letter
-        if char.isalpha():
-            # get the index of the character in the alphabet
-            index = alphabet.index(char)
-            # get the offset based on the key
-            offset = alphabet.index(key[message.lower().index(char) % len(key)])
-            # if encrypt, add the offset to the index
-            # if decrypt, subtract the offset from the index
-            if mode == 'encrypt':
-                cypher += alphabet[(index + offset) % 26]
-            elif mode == 'decrypt':
-                cypher += alphabet[(index - offset) % 26]
+        if char in alphabet:
+            offset = alphabet.find(key[index % len(key)])
+            
+            if mode == '1':
+                cypher += alphabet[(alphabet.find(char) + offset) % len(alphabet)]    
+            elif mode == '2':
+                cypher += alphabet[(alphabet.find(char) - offset) % len(alphabet)] 
         # if not a letter, just add it to the cypher
         else:
             cypher += char
+        index += 1
     print(cypher)
 
 if __name__ == '__main__':
